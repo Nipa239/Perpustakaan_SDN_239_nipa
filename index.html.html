@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SahidPustaka - Sistem Informasi Perpustakaan</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- JsBarcode -->
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <!-- Supabase JS v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="assets/css/style.css" />
+</head>
+<body class="bg-slate-100 text-slate-800 antialiased">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-lg shadow-lg text-white text-sm font-medium transition-all"></div>
+
+  <!-- Top Navbar -->
+  <header class="fixed top-0 left-0 right-0 h-14 bg-[#dd4b39] text-white flex items-center justify-between px-4 z-40 shadow">
+    <div class="flex items-center gap-3">
+      <button onclick="toggleSidebar()" class="p-1.5 rounded hover:bg-white/15">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+      <span class="font-bold text-lg tracking-wide">SahidPustaka</span>
+    </div>
+    <div class="flex items-center gap-4 text-sm">
+      <div id="connStatus" class="hidden sm:flex items-center gap-1.5 bg-white/15 px-2.5 py-1 rounded-full text-xs">
+        <span class="w-2 h-2 rounded-full bg-yellow-300" id="connDot"></span>
+        <span id="connText">Menghubungkan...</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center font-bold text-xs">A</div>
+        <span class="hidden sm:inline font-medium">Administrator</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="flex pt-14 min-h-screen">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 top-14 w-60 bg-[#222d32] text-slate-300 z-30 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 flex flex-col justify-between overflow-y-auto">
+      <nav class="p-2 space-y-1 text-sm">
+        <div class="px-3 py-2 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Main Navigation</div>
+        <button data-nav="dashboard" onclick="navigate('dashboard')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded hover:bg-[#1e282c] hover:text-white">
+          <i data-lucide="gauge" class="w-4 h-4"></i> Dashboard
+        </button>
+        <button data-nav="users" onclick="navigate('users')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded hover:bg-[#1e282c] hover:text-white">
+          <i data-lucide="users" class="w-4 h-4 text-red-400"></i> User Manajemen
+        </button>
+        <button data-nav="settings" onclick="navigate('settings')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded hover:bg-[#1e282c] hover:text-white">
+          <i data-lucide="settings" class="w-4 h-4 text-amber-400"></i> Seting Awal
+        </button>
+        <button data-nav="master" onclick="navigate('master')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded hover:bg-[#1e282c] hover:text-white">
+          <i data-lucide="database" class="w-4 h-4 text-emerald-400"></i> Data Awal
+        </button>
+        <button data-nav="buku" onclick="navigate('buku')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded hover:bg-[#1e282c] hover:text-white">
+          <i data-lucide="book-open" class="w-4 h-4 text-sky-400"></i> Data Buku
+        </button>
+        <button data-nav="anggota" onclick="navigate('anggota')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded hover:bg-[#1e282c] hover:text-white">
+          <i data-lucide="id-card" class="w-4 h-4 text-green-400"></i> Keanggotaan
+        </button>
+        <button data-nav="peminjaman" onclick="navigate('peminjaman')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded hover:bg-[#1e282c] hover:text-white">
+          <i data-lucide="arrow-up-right" class="w-4 h-4 text-cyan-400"></i> Peminjaman
+        </button>
+        <button data-nav="pengembalian" onclick="navigate('pengembalian')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded hover:bg-[#1e282c] hover:text-white">
+          <i data-lucide="arrow-down-left" class="w-4 h-4 text-orange-400"></i> Pengembalian
+        </button>
+        <button data-nav="laporan" onclick="navigate('laporan')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded hover:bg-[#1e282c] hover:text-white">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-400"></i> Laporan
+        </button>
+        <button data-nav="cetak" onclick="navigate('cetak')" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded hover:bg-[#1e282c] hover:text-white">
+          <i data-lucide="printer" class="w-4 h-4 text-rose-400"></i> Cetak Data
+        </button>
+      </nav>
+      <div class="p-3 border-t border-slate-700/60 text-xs text-slate-500">
+        Connected to Supabase
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-4 md:p-6 overflow-x-hidden">
+      <div id="app-content" class="max-w-7xl mx-auto">
+        <div class="flex items-center justify-center py-20 text-slate-500">
+          Memuat data dari Supabase...
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal -->
+  <div id="modalBackdrop" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div id="modalBox" class="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-5">
+      <div class="flex items-center justify-between border-b pb-3 mb-4">
+        <h3 id="modalTitle" class="font-bold text-slate-800">Modal</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- Config & App JS -->
+  <script src="config.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
