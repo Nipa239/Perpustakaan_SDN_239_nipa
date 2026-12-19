@@ -1,7 +1,7 @@
 // config.js - Konfigurasi Koneksi Supabase
 window.APP_CONFIG = {
-  SUPABASE_URL: "https://GANTI-DENGAN-PROJECT-ID.supabase.co",
-  SUPABASE_ANON_KEY: "GANTI-DENGAN-ANON-PUBLIC-KEY",
+  SUPABASE_URL: "https://usitefushfctcvpjmoot.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_PYyKNMb72SVWcXAnJmUnBQ_47qR745S",
   APP_NAME: "SahidPustaka"
 };
 
